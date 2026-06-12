@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gp-ecsaams-config
+  namespace: gp-ecsaams
+data:
+  NODE_ENV: production
+  APP_NAME: GP-ECSAAMS
+  API_PORT: '4000'
+  WEB_PORT: '3000'
+  API_BASE_URL: https://api.gp-ecsaams.example.com/api/v1
+  NEXT_PUBLIC_API_BASE_URL: https://api.gp-ecsaams.example.com/api/v1
+  NEXT_PUBLIC_APP_NAME: GP-ECSAAMS
+  NEXT_PUBLIC_DEFAULT_THEME: system
+  MONGODB_DB_NAME: gp_ecsaams
+  MONGODB_URI: mongodb://gp-ecsaams-mongodb-0.gp-ecsaams-mongodb:27017/gp_ecsaams?replicaSet=rs0
+  REDIS_URL: redis://gp-ecsaams-redis:6379
+  AI_DEFAULT_PROVIDER: ollama
+  CORS_ORIGIN: https://app.gp-ecsaams.example.com
