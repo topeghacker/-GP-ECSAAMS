@@ -1,0 +1,66 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/api.Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/gp-ecsaams-api:${{ github.sha }},ghcr.io/${{ github.repository_owner }}/gp-ecsaams-api:latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/web.Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/gp-ecsaams-web:${{ github.sha }},ghcr.io/${{ github.repository_owner }}/gp-ecsaams-web:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 --decode > $HOME/.kube/config
+      - name: Apply manifests
+        run: |
+          kubectl apply -f infrastructure/kubernetes/namespace.yaml
+          kubectl apply -f infrastructure/kubernetes/secrets.yaml
+          kubectl apply -f infrastructure/kubernetes/configmap.yaml
+          kubectl apply -f infrastructure/kubernetes/mongodb-statefulset.yaml
+          kubectl apply -f infrastructure/kubernetes/redis-deployment.yaml
+          kubectl apply -f infrastructure/kubernetes/api-deployment.yaml
+          kubectl apply -f infrastructure/kubernetes/web-deployment.yaml
+          kubectl apply -f infrastructure/kubernetes/ingress.yaml
+          kubectl apply -f infrastructure/kubernetes/hpa.yaml
+      - name: Rollout images
+        run: |
+          kubectl -n gp-ecsaams set image deployment/gp-ecsaams-api api=ghcr.io/${{ github.repository_owner }}/gp-ecsaams-api:${{ github.sha }}
+          kubectl -n gp-ecsaams set image deployment/gp-ecsaams-web web=ghcr.io/${{ github.repository_owner }}/gp-ecsaams-web:${{ github.sha }}
+          kubectl -n gp-ecsaams rollout status deployment/gp-ecsaams-api --timeout=180s
+          kubectl -n gp-ecsaams rollout status deployment/gp-ecsaams-web --timeout=180s

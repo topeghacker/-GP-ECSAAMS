@@ -1,0 +1,10 @@
+{
+  "name": "GP-ECSAAMS",
+  "short_name": "GP-ECSAAMS",
+  "description": "GP Schools Examination Control, Security & Anonymous Assessment Management System",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0057b8",
+  "icons": []
+}
