@@ -15,6 +15,7 @@ export interface StudentDocument {
   examNumberHash: string;
   secretCode: string;
   secretCodeHash: string;
+  siblingIds?: string[];
   qrCodeData?: string;
   barcodeData?: string;
   importBatch?: string;
@@ -40,6 +41,7 @@ export const StudentSchema = new Schema<StudentDocument>(
     examNumberHash: { type: String, required: true },
     secretCode: { type: String, required: true, select: false },
     secretCodeHash: { type: String, required: true },
+    siblingIds: { type: [String], default: [] },
     qrCodeData: { type: String },
     barcodeData: { type: String },
     importBatch: { type: String },

@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { SecurityService } from './security.service';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PermissionsGuard } from './guards/permissions.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
@@ -20,7 +22,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       }),
     }),
   ],
-  providers: [SecurityService, JwtStrategy],
-  exports: [SecurityService],
+  providers: [SecurityService, JwtStrategy, JwtAuthGuard, PermissionsGuard],
+  exports: [SecurityService, JwtAuthGuard, PermissionsGuard, JwtModule, PassportModule],
 })
 export class SecurityModule {}

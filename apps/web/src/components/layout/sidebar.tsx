@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { GraduationCap, LayoutDashboard, ScanLine, Shield } from 'lucide-react';
+import { ClipboardList, GraduationCap, LayoutDashboard, ScanLine, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/students', label: 'Students', icon: GraduationCap },
+  { href: '/examinations', label: 'Examinations', icon: ClipboardList },
   { href: '/attendance', label: 'Attendance', icon: ScanLine },
   { href: '/security', label: 'Security', icon: Shield },
 ];
